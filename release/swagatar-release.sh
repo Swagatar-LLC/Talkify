@@ -6,19 +6,26 @@
 # environment, so the committed sources stay byte-identical to what upstream
 # reviews.
 #
-#   release/swagatar-release.sh build              # Release build, signed, Sparkle inert
-#   release/swagatar-release.sh install            # build + copy to /Applications
+#   release/swagatar-release.sh build [version]    # Release build, signed, Sparkle inert
+#   release/swagatar-release.sh install [version]  # build + copy to /Applications
 #   release/swagatar-release.sh publish <version>  # notarize, DMG, GitHub release + appcast
 #
-# build/install need only the Developer ID certificate and work today.
+# build/install need only the Developer ID certificate. Without a version they
+# keep the project's own MARKETING_VERSION and build number.
 # publish additionally needs, and refuses to run without:
 #   SWAGATAR_SUPUBLIC_KEY  public half of the fork's own Sparkle EdDSA key
 #                          (scripts/setup-sparkle-keys.sh prints it; the private
 #                          half stays in the login Keychain, never in a repo)
 #   NOTARY_PROFILE         notarytool keychain profile name
-# and it stops for the licensing blockers ADR 9000 inherits: the Pop sound set
-# (CC-BY-NC) and the Siri-orb artwork must be replaced or dropped before any
-# public release. Set SWAGATAR_ACKNOWLEDGE_ASSETS=1 only once that is resolved.
+#
+# Versioning: a version X.Y.Z stamps CFBundleShortVersionString = X.Y.Z and
+# CFBundleVersion = X*10000 + Y*100 + Z (1.1.0 -> 10100), so Y and Z stay
+# below 100. Sparkle orders updates by CFBundleVersion, and the appcast's
+# sparkle:version carries that same number, so every fork release outranks the
+# last and the upstream build (210) the fork first shipped with.
+#
+# Every build fails if it bundles an asset ADR 9000 rules out of a release:
+# the Pop sound set (CC-BY-NC) or the Siri-orb artwork (unlicensed).
 
 set -euo pipefail
 
@@ -36,10 +43,33 @@ PLIST="$APP/Contents/Info.plist"
 
 fail() { echo "error: $*" >&2; exit 1; }
 
+BUILD_NUMBER=""
+if [[ -n "$VERSION" ]]; then
+  [[ "$VERSION" =~ ^([0-9]+)\.([0-9]{1,2})\.([0-9]{1,2})$ ]] \
+    || fail "version must be X.Y.Z with Y and Z below 100, got '$VERSION'"
+  BUILD_NUMBER=$((10#${BASH_REMATCH[1]} * 10000 + 10#${BASH_REMATCH[2]} * 100 + 10#${BASH_REMATCH[3]}))
+fi
+
+# The assets ADR 9000 keeps out of any release. A match in the built app means
+# a sync or a merge brought them back.
+check_assets_absent() {
+  local car="$APP/Contents/Resources/Assets.car"
+  [[ -z "$(find "$APP" -name 'Pop*.wav' -print -quit)" ]] \
+    || fail "built app bundles the Pop sound set (CC-BY-NC); see LICENSE-SOUNDS.txt"
+  [[ -f "$car" ]] || fail "built app has no Assets.car to inspect"
+  local catalog
+  catalog="$(xcrun assetutil --info "$car")"
+  [[ "$catalog" != *[Ss]iri-* ]] || fail "built app bundles the unlicensed Siri-orb artwork"
+}
+
 build() {
+  local versioning=()
+  if [[ -n "$VERSION" ]]; then
+    versioning=(MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER")
+  fi
   xcodebuild -project Talkify.xcodeproj -scheme Talkify -configuration Release \
     -destination 'platform=macOS' -derivedDataPath "$DERIVED" \
-    -xcconfig release/swagatar.xcconfig build
+    -xcconfig release/swagatar.xcconfig ${versioning[@]+"${versioning[@]}"} build
 
   # Point Sparkle at the fork's channel, or disarm it entirely. A build that
   # kept upstream's SUPublicEDKey and feed would look for updates it must
@@ -69,8 +99,15 @@ build() {
   fi
   ! /usr/libexec/PlistBuddy -c 'Print :SUFeedURL' "$PLIST" 2>/dev/null \
     | grep -q tornikegomareli || fail "built app still points at upstream's feed"
+  if [[ -n "$VERSION" ]]; then
+    [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST")" == "$VERSION" ]] \
+      || fail "built app is not stamped $VERSION"
+    [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST")" == "$BUILD_NUMBER" ]] \
+      || fail "built app is not stamped build $BUILD_NUMBER"
+  fi
+  check_assets_absent
 
-  echo "built and signed: $APP"
+  echo "built and signed: $APP ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST") build $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST"))"
 }
 
 install_app() {
@@ -86,12 +123,9 @@ install_app() {
 
 publish() {
   [[ -n "$VERSION" ]] || fail "usage: release/swagatar-release.sh publish <version>"
-  [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "version must be semver, got '$VERSION'"
   [[ -n "${SWAGATAR_SUPUBLIC_KEY:-}" ]] || fail "SWAGATAR_SUPUBLIC_KEY is not set; run scripts/setup-sparkle-keys.sh"
   [[ -n "${NOTARY_PROFILE:-}" ]] || fail "NOTARY_PROFILE is not set; run: xcrun notarytool store-credentials"
   [[ -z "$(git status --porcelain)" ]] || fail "working tree is not clean"
-  [[ "${SWAGATAR_ACKNOWLEDGE_ASSETS:-}" == "1" ]] \
-    || fail "the Pop sound set and Siri-orb artwork are not licensed for release (see LICENSE-SOUNDS.txt, LICENSE-ARTWORK.txt and ADR 9000); resolve them, then set SWAGATAR_ACKNOWLEDGE_ASSETS=1"
 
   SIGN_UPDATE="$(find "$DERIVED/SourcePackages/artifacts" "$HOME/Library/Developer/Xcode/DerivedData" \
     -path '*parkle*/bin/sign_update' -print -quit 2>/dev/null)"
@@ -122,7 +156,7 @@ publish() {
     <title>Talkify (Swagatar fork)</title>
     <item>
       <title>$VERSION</title>
-      <sparkle:version>$VERSION</sparkle:version>
+      <sparkle:version>$BUILD_NUMBER</sparkle:version>
       <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
       <enclosure
@@ -166,5 +200,5 @@ case "$MODE" in
   build) build ;;
   install) install_app ;;
   publish) publish ;;
-  *) fail "usage: release/swagatar-release.sh build|install|publish [version]" ;;
+  *) fail "usage: release/swagatar-release.sh build|install [version] | publish <version>" ;;
 esac

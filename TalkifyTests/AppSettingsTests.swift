@@ -321,6 +321,18 @@ struct AppSettingsTests {
     #expect(settings.voiceVisual == .flyingGhost)
   }
 
+  /// The fork dropped Pop (CC-BY-NC) and the Siri orb (unlicensed artwork)
+  /// before release; someone who picked either must land on the defaults.
+  @Test func picksOfRemovedUnlicensedAssetsFallBackToDefaults() {
+    let defaults = freshDefaults()
+    defaults.set("Pop", forKey: "dictationSoundSet")
+    defaults.set("Siri Orb", forKey: "hudGlowCenter")
+
+    let settings = AppSettings(defaults: defaults)
+    #expect(settings.soundSet == .synth8)
+    #expect(settings.glowCenter == .particles)
+  }
+
   /// An update must not change the look of someone who never picked one.
   @Test func anUpdateKeepsTheOldLook() {
     let defaults = freshDefaults()
@@ -359,7 +371,6 @@ struct AppSettingsTests {
     settings.revealStyle = .bloom
     settings.longDraftStyle = .tailOnly
     settings.glowPalette = .aurora
-    settings.glowCenter = .siriOrb
     settings.flyingGhostShowsDraft = false
     settings.hudScale = 0.6
 
@@ -369,7 +380,6 @@ struct AppSettingsTests {
     #expect(snapshot.revealStyle == .slide)
     #expect(snapshot.longDraftStyle == .growDown)
     #expect(snapshot.glowPalette == .intelligence)
-    #expect(snapshot.glowCenter == .particles)
     #expect(snapshot.flyingGhostShowsDraft)
     #expect(snapshot.hudMetrics == .standard)
   }

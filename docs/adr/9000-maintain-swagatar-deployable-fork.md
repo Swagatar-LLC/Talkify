@@ -45,3 +45,5 @@ from day one, not retroactively.
   upstream's appcast is a bug, not a shortcut.
 - Upstream's release blockers bind the fork too: the Pop sound set and the
   Siri-orb artwork must be replaced or dropped before any Swagatar release.
+  The fork dropped both for 1.1.0, and the release script fails a build
+  that still bundles them.

@@ -50,3 +50,9 @@ Deliberate deviations from the Xcode 26 template defaults: `SWIFT_DEFAULT_ACTOR_
 Debug signing: Apple Development, automatic, team `6SR4JWJD54`.
 
 Release: Developer ID Application, manual, team `539293JFA3`, `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO`, `LLVM_LTO = YES_THIN`, `SWIFT_COMPILATION_MODE = wholemodule`, `-O`, strip installed product, dwarf-with-dsym.
+
+## Swagatar fork builds (ADR 9000)
+
+`release/swagatar-release.sh` swaps in the fork's bundle ID, team and Sparkle channel at build time. Given a version `X.Y.Z` it stamps `CFBundleShortVersionString = X.Y.Z` and `CFBundleVersion = X*10000 + Y*100 + Z` (1.1.0 is build 10100), writes the same build number to the appcast's `sparkle:version`, and checks both in the built plist. Every build also fails if the app bundles the dropped Pop sounds or Siri-orb artwork.
+
+A local install is not a public release. Build with `release/swagatar-release.sh build <version>` and `SWAGATAR_SUPUBLIC_KEY` unset, keeping the normal `co.swagatar.Talkify` identity so preferences, Vocabulary and installed Catalog Models carry over (an isolated soak bundle is no replacement). Quit every running Talkify, back up the current `/Applications/Talkify.app` somewhere durable, copy the new app in, then verify its signature and launch path; restore the backup if launch fails. Do not reset preferences or macOS permissions: approve permission prompts interactively and pick the intended microphone in Settings before dictating.
