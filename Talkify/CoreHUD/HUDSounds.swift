@@ -1,15 +1,13 @@
 import AppKit
 
-/// The sound sets a session can use. Licensing differs per set — see
-/// Resources/Sounds/LICENSE-SOUNDS.txt before shipping (Pop is CC-BY-NC and
-/// must be replaced or dropped before release).
+/// The sound sets a session can use. Every set must be cleared for release;
+/// see Resources/Sounds/LICENSE-SOUNDS.txt. The fork dropped Pop (CC-BY-NC),
+/// so a pick stored as "Pop" falls back to the default.
 ///
 /// rawValue is load-bearing twice over: it is the UserDefaults value existing
 /// picks are stored under, and it prefixes the bundled asset names
 /// (`<rawValue>Begin/End/Paste.wav`). Renaming a case breaks both.
 enum DictationSoundSet: String, CaseIterable {
-  /// Plunger pop (freesound #321807, CC-BY-NC — placeholder, not shippable).
-  case pop = "Pop"
   /// Minimal 7ms UI click (freesound #370962, CC0).
   case click = "Click"
   /// Our own synthesized two-note pluck: rising fifth in, falling fifth
@@ -24,18 +22,6 @@ enum DictationSoundSet: String, CaseIterable {
   /// Synthesized rising thump-blip-body gesture in, falling body-thump out,
   /// in the style of the reference app's synth8 trio. Original asset.
   case synth8 = "Synth8"
-
-  var isShippable: Bool {
-    self != .pop
-  }
-
-  static var settingsCases: [Self] {
-#if DEBUG
-    allCases
-#else
-    allCases.filter { $0.isShippable }
-#endif
-  }
 }
 
 struct DictationSoundSettings: Equatable {

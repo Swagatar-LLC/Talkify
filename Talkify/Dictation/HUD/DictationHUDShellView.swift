@@ -167,7 +167,6 @@ struct DictationHUDShellView: View {
       },
       overlays: {
         particleCloud
-        siriOrb
         flyingGhost
         edgeGlow
       }
@@ -541,20 +540,6 @@ struct DictationHUDShellView: View {
         topFilletRadius: filletSize
       )
         .clipShape(housingShape)
-    }
-  }
-
-  /// The Edge Glow's orb center: centered on the whole notch island rather
-  /// than tucked in the band, sized just short of the island's height.
-  /// Gated on the listening state — as an overlay it no longer disappears
-  /// with the band, so it must gate itself.
-  @ViewBuilder
-  private var siriOrb: some View {
-    if !reduceMotion,
-     settings.voiceVisual == .glow,
-     settings.glowCenter == .siriOrb,
-     content.showsVoiceVisual {
-      HUDSiriOrbView(content: content, side: size.height - 8 * metrics.scale)
     }
   }
 

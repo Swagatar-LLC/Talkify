@@ -37,7 +37,7 @@ struct SoundsSettingsView: View {
       SettingsPickerRow(
         title: "Sound set",
         description: "The sounds used when a session begins and ends",
-        options: DictationSoundSet.settingsCases,
+        options: DictationSoundSet.allCases,
         optionLabel: { $0.rawValue },
         selection: $settings.soundSet
       )

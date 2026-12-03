@@ -63,30 +63,19 @@ struct SettingsWindowTests {
     #expect(AppearanceSettingsView.showsGlowPalette(for: .glowDraft))
     #expect(!AppearanceSettingsView.showsGlowPalette(for: .waveform))
     #expect(!AppearanceSettingsView.showsGlowPalette(for: .compact))
-    #expect(AppearanceSettingsView.showsGlowCenter(for: .glow))
-    #expect(!AppearanceSettingsView.showsGlowCenter(for: .glowDraft))
-    #expect(!AppearanceSettingsView.showsGlowCenter(for: .waveform))
     #expect(!AppearanceSettingsView.showsLongDraftBehavior(
       for: .glowDraft, reduceMotion: false))
     #expect(AppearanceSettingsView.showsLongDraftBehavior(
       for: .glowDraft, reduceMotion: true))
     #expect(AppearanceSettingsView.showsLongDraftBehavior(
       for: .compact, reduceMotion: false))
-    // Flying Ghost is colored by the glow palette, has no glow center, and
-    // like Edge Glow + Draft it replaces the long-draft behaviors.
+    // Flying Ghost is colored by the glow palette and, like Edge Glow +
+    // Draft, replaces the long-draft behaviors.
     #expect(AppearanceSettingsView.showsGlowPalette(for: .flyingGhost))
-    #expect(!AppearanceSettingsView.showsGlowCenter(for: .flyingGhost))
     #expect(!AppearanceSettingsView.showsWaveformOptions(for: .flyingGhost))
     #expect(!AppearanceSettingsView.showsLongDraftBehavior(
       for: .flyingGhost, reduceMotion: false))
     #expect(AppearanceSettingsView.showsLongDraftBehavior(
       for: .flyingGhost, reduceMotion: true))
-  }
-
-  @Test func releaseMetadataExcludesUnlicensedOptions() {
-    #expect(DictationSoundSet.synth8.isShippable)
-    #expect(!DictationSoundSet.pop.isShippable)
-    #expect(HUDGlowCenterStyle.particles.isShippable)
-    #expect(!HUDGlowCenterStyle.siriOrb.isShippable)
   }
 }

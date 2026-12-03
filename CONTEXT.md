@@ -187,7 +187,7 @@ _Avoid_: Transcript history, cloud analytics
 - Customization remains an extension point until a concrete control has defined behavior, preview, persistence, and session effects
 - The Appearance preview stays in a labeled simulated listening state; it has no idle/listening mode switch
 - Two preview picks are invisible in the idle listening state, so changing them plays a one-shot demo: Reveal style replays the reveal, and Long draft behavior shows a wrapped long draft before listening resumes
-- Development Settings exposes every implemented sound set, including Pop; the production picker excludes non-shippable sets before publishing
+- Every bundled sound set is cleared for release, so Development and production Settings offer the same sets; the fork dropped Pop (CC-BY-NC) and a stored Pop pick falls back to the default set
 - Incomplete sound sets are hidden from Settings; an unavailable selected set disables preview and cannot be persisted
 - The first Appearance and Sounds release has no reset control; reset becomes a confirmed section-level action after more settings exist
 - **Insights** appears directly below **Sounds** in Settings and has no separate menu-bar entry or window
@@ -411,10 +411,9 @@ _Avoid_: Transcript history, cloud analytics
 
 - The HUD currently receives the live `AppSettings` object during a session; resolved: session-scoped Appearance and Sounds choices must be snapshotted at session start, while the Settings preview remains live. Implementation is pending.
 
-- The edge glow's center content is a Settings pick under feel test: the particle cloud or the rotating Siri orb (artwork copied from GetStream's purposeful-ios-animations, which publishes no license and imitates Apple's Siri orb — see LICENSE-ARTWORK.txt). Unresolved: whether the orb stays; it cannot ship with this artwork.
-- Development Settings exposes Siri Orb for feel testing; production Settings must exclude it until the artwork is replaced or licensed.
+- The edge glow's center is the particle cloud. Resolved: the fork dropped the rotating Siri orb, whose artwork was copied from GetStream's purposeful-ios-animations (no published license) and imitated Apple's Siri orb; a stored Siri Orb pick falls back to the particle cloud, and Settings offers no glow-center choice until a licensed alternative exists.
 - Development Settings presents experimental options like normal choices; it does not add warning labels.
-- Publish filtering uses centralized `isShippable` metadata rather than view-specific exclusions
+- Unlicensed assets are removed from the source rather than filtered at publish time; the fork's release script fails a build that still bundles them
 - Defaults remain production-safe: Synth8, Flying Ghost in the Intelligence palette, Chart Line, and Particles; experimental choices are opt-in only
 - A fresh install opens on Flying Ghost in Intelligence; an install from before 1.0.0 that never picked a voice visual or palette keeps Waveform in Spectrum. Sparkle's launch mark tells the two apart, and the first launch stores its pick
 - Development builds preserve stored experimental choices; fallback migration is deferred until the publishing decision

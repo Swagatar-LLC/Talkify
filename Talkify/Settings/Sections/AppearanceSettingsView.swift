@@ -21,10 +21,6 @@ struct AppearanceSettingsView: View {
     visual.usesEdgeGlow
   }
 
-  static func showsGlowCenter(for visual: HUDVoiceVisualStyle) -> Bool {
-    visual == .glow
-  }
-
   /// Edge Glow + Draft and Flying Ghost use a recent-word line instead of
   /// the global long draft behaviors. Reduce Motion restores the plain band,
   /// where the existing pick still applies.
@@ -65,16 +61,6 @@ struct AppearanceSettingsView: View {
             options: HUDGlowPalette.allCases,
             optionLabel: { $0.rawValue },
             selection: $settings.glowPalette
-          )
-        }
-
-        if Self.showsGlowCenter(for: settings.voiceVisual) {
-          SettingsPickerRow(
-            title: "Glow center",
-            description: "The visual inside the edge beam",
-            options: HUDGlowCenterStyle.settingsCases,
-            optionLabel: { $0.rawValue },
-            selection: $settings.glowCenter
           )
         }
 
